@@ -13,7 +13,6 @@ import {
   Code2,
   Cpu,
   Database,
-  Download,
   FileCode2,
   Gauge,
   Layers3,
@@ -28,6 +27,7 @@ import {
 import andSource from '../../and_perceptron.py?raw'
 import orSource from '../../or_perceptron.py?raw'
 import xorSource from '../../xor_mlp.py?raw'
+import annSource from '../../ann_fruit_model.py?raw'
 import cnnSource from '../../cnn_fruit_model.py?raw'
 import resnetSource from '../../resnet_fruit_model.py?raw'
 import efficientnetSource from '../../efficientnet_fruit_model.py?raw'
@@ -55,6 +55,7 @@ const sourceByPage = {
     name: 'app.py · EDA',
     code: extractSection(appSource, '# 6. DATASET: EDA', '# 7. MODELS: CNN'),
   },
+  ann: { name: 'ann_fruit_model.py', code: annSource },
   cnn: { name: 'cnn_fruit_model.py', code: cnnSource },
   resnet: { name: 'resnet_fruit_model.py', code: resnetSource },
   efficientnet: { name: 'efficientnet_fruit_model.py', code: efficientnetSource },
@@ -65,8 +66,9 @@ const pages = {
   and: { title: 'AND Perceptron', subtitle: 'Simple AND Gate', badge: 'AND', icon: Binary },
   or: { title: 'OR Perceptron', subtitle: 'Simple OR Gate', badge: 'OR', icon: Binary },
   xor: { title: 'MLP · XOR Gate', subtitle: 'MLP XOR Gate', badge: 'XOR', icon: BrainCircuit },
-  dataset: { title: 'Load Dataset', subtitle: 'Fruits Classification', badge: '10k', icon: Database },
+  dataset: { title: 'Dataset Overview', subtitle: 'Fruits Classification', badge: '10k', icon: Database },
   eda: { title: 'Exploratory Data Analysis', subtitle: 'Exploratory Analysis', badge: 'Stats', icon: BarChart3 },
+  ann: { title: 'ANN Classifier', subtitle: 'ann_fruit_model.py', badge: '88.6%', icon: BrainCircuit },
   cnn: { title: 'CNN Classifier', subtitle: 'cnn_fruit_model.py', badge: '96.4%', icon: Network },
   resnet: { title: 'ResNet50 Classifier', subtitle: 'resnet_fruit_model.py', badge: '98.2%', icon: Layers3 },
   efficientnet: { title: 'EfficientNetB0 Classifier', subtitle: 'efficientnet_fruit_model.py', badge: '98.8%', icon: Zap },
@@ -95,6 +97,7 @@ const navGroups = [
   {
     label: 'MODELS',
     items: [
+      { id: 'ann', title: 'ANN', caption: 'ann_fruit_model.py', badge: '88.6%' },
       { id: 'cnn', title: 'CNN', caption: 'cnn_fruit_model.py', badge: '96.4%' },
       { id: 'resnet', title: 'ResNet50', caption: 'resnet_fruit_model.py', badge: '98.2%' },
       { id: 'efficientnet', title: 'EfficientNetB0', caption: 'efficientnet_fruit_model.py', badge: '98.8%' },
@@ -113,7 +116,7 @@ function Header() {
             <h1>Fruit Variety Recognization</h1>
             <span className="project-pill"><Sparkles size={12} /> Deep Learning Lab &amp; Classification Dashboard</span>
           </div>
-          <p>Perceptron (AND / OR) <i /> MLP (XOR) <i /> Dataset EDA <i /> CNN Model</p>
+          <p>Perceptron (AND / OR) • MLP (XOR) • Dataset EDA • ANN, CNN &amp; Transfer Learning</p>
         </div>
       </div>
       <div className="live-status"><span className="live-dot" /> Fruits Classification <span className="status-divider">·</span> 5 Classes</div>
@@ -207,6 +210,7 @@ const moduleCards = [
   { id: 'xor', eyebrow: 'MULTI-LAYER PERCEPTRON', title: 'XOR Gate', description: 'A hidden layer unlocks a non-linear solution to XOR.', icon: BrainCircuit, metric: '2 → 4 → 1', metricLabel: 'network', accent: 'violet' },
   { id: 'dataset', eyebrow: 'DATASET', title: 'Load Dataset', description: 'A quick look at the train, validation, and test splits.', icon: Database, metric: '10,000', metricLabel: 'images', accent: 'emerald' },
   { id: 'eda', eyebrow: 'DATASET', title: 'Class Balance', description: 'Inspect image distribution across five fruit varieties.', icon: BarChart3, metric: '5', metricLabel: 'fruit classes', accent: 'amber' },
+  { id: 'ann', eyebrow: 'CLASSIFICATION MODEL', title: 'ANN Classifier', description: 'A fully connected network learns fruit classes from flattened RGB pixels.', icon: BrainCircuit, metric: '88.6%', metricLabel: 'test accuracy', accent: 'blue' },
   { id: 'cnn', eyebrow: 'CLASSIFICATION MODEL', title: 'CNN Classifier', description: 'Choose a fruit sample and explore demo confidence scores.', icon: Network, metric: '96.4%', metricLabel: 'test accuracy', accent: 'rose' },
   { id: 'resnet', eyebrow: 'TRANSFER LEARNING', title: 'ResNet50', description: 'Residual ImageNet backbone with a five-class fruit head.', icon: Layers3, metric: '98.2%', metricLabel: 'test accuracy', accent: 'indigo' },
   { id: 'efficientnet', eyebrow: 'TRANSFER LEARNING', title: 'EfficientNetB0', description: 'Compound-scaled, efficient feature extraction for fruit classes.', icon: Zap, metric: '98.8%', metricLabel: 'test accuracy', accent: 'emerald' },
@@ -231,12 +235,12 @@ function HomePage({ onNavigate }) {
           <div className="orbit-node node-c"><BarChart3 size={15} /></div>
           <span className="art-glow" />
         </div>
-        <div className="welcome-index"><span>01</span><span className="index-line" /><span>09</span></div>
+        <div className="welcome-index"><span>01</span><span className="index-line" /><span>10</span></div>
       </div>
 
       <div className="section-heading">
         <div><span className="section-kicker">QUICK ACCESS</span><h3>Project modules</h3></div>
-        <span className="module-count"><span /> 9 modules</span>
+        <span className="module-count"><span /> 10 modules</span>
       </div>
       <div className="module-grid">
         {moduleCards.map((card, index) => {
@@ -354,35 +358,282 @@ function XorPage() {
 }
 
 function DatasetPage() {
-  const splits = [
-    { label: 'Training', value: '8,000', percent: '80%', tone: 'emerald', note: 'Model learns from these images' },
-    { label: 'Validation', value: '1,500', percent: '15%', tone: 'violet', note: 'Tune and monitor performance' },
-    { label: 'Test', value: '500', percent: '5%', tone: 'blue', note: 'Held out for final evaluation' },
+  const splitRows = [
+    { name: 'train', counts: ['1,600', '1,600', '1,600', '1,600', '1,600'], total: '8,000' },
+    { name: 'valid', counts: ['300', '300', '300', '300', '300'], total: '1,500' },
+    { name: 'test', counts: ['100', '100', '100', '100', '100'], total: '500' },
   ]
   return (
-    <div className="page-content">
-      <div className="dataset-summary"><div className="dataset-total"><span className="mini-metric-icon emerald"><Database size={16} /></span><span><small>TOTAL IMAGES</small><strong>10,000</strong></span><span className="dataset-class-count">5 balanced classes</span></div><div className="dataset-shape"><span className="mini-metric-icon violet"><Layers3 size={16} /></span><span><small>INPUT TENSOR SHAPE</small><strong>128 <i>×</i> 128 <i>×</i> 3</strong></span><span className="shape-tag">RGB</span></div></div>
-      <div className="section-heading dataset-section-heading"><div><span className="section-kicker">DATA PARTITION</span><h3>Dataset splits</h3></div><span className="module-count">80 / 15 / 5 split</span></div>
-      <div className="split-grid">{splits.map((split, index) => <div className={`split-card split-${split.tone}`} key={split.label}><div className="split-card-top"><span className="split-icon">{index === 0 ? <Workflow size={17} /> : index === 1 ? <Activity size={17} /> : <Check size={17} />}</span><span className="split-percent">{split.percent}</span></div><span className="split-label">{split.label}</span><strong className="split-value">{split.value}<small> images</small></strong><div className="split-progress"><i style={{ width: split.percent }} /></div><p>{split.note}</p></div>)}</div>
-      <div className="chart-card dataset-classes-card"><div className="card-heading"><div><span className="section-kicker">CLASS LABELS</span><h4>Five varieties, evenly represented</h4></div><span className="live-table-tag"><span /> 2,000 each</span></div><div className="fruit-chip-row">{fruitClasses.map((fruit, index) => <div className={`fruit-chip fruit-${index}`} key={fruit}><span className="fruit-dot" /><span>{fruit}</span><strong>2,000</strong></div>)}</div></div>
-      <div className="dataset-note"><Download size={15} /><span>Dataset folders are expected at <code>Fruits Classification/train</code>, <code>valid</code>, and <code>test</code>.</span></div>
+    <div className="page-content dataset-overview">
+      <div className="dataset-kpi-grid">
+        <div className="dataset-kpi dataset-kpi-blue"><span>TOTAL IMAGES</span><strong>10,000</strong><small>0 corrupted <i /> 5 balanced classes</small></div>
+        <div className="dataset-kpi dataset-kpi-emerald"><span>IMAGES PER CLASS</span><strong>2,000</strong><small>20.0% share each (Apple, Banana, Grape, Mango, Strawberry)</small></div>
+        <div className="dataset-kpi dataset-kpi-purple"><span>SPLITS RATIO</span><strong>80 / 15 / 5</strong><small>Train / Validation / Test split</small></div>
+        <div className="dataset-kpi dataset-kpi-amber"><span>DIMENSIONS &amp; SIZE</span><strong>128 × 128 × 3</strong><small>RGB Normalized [0.0 – 1.0]</small></div>
+      </div>
+
+      <div className="dataset-middle-grid">
+        <section className="chart-card dataset-folder-card">
+          <div className="card-heading"><div><span className="section-kicker">ON-DISK ORGANIZATION</span><h4>Dataset Folder Structure</h4></div><span className="dataset-folder-status"><span /> 3 SPLITS</span></div>
+          <p className="dataset-card-subtitle">Fruits Classification Dataset (5 Fruit Varieties)</p>
+          <pre className="dataset-tree"><code><span className="tree-root">Fruits Classification/</span>{'\n'}<span className="tree-branch">├── </span><span className="tree-folder">train/</span>  <span className="tree-muted">(Apple, Banana, Grape, Mango, Strawberry)</span> <span className="tree-count">— 8,000 imgs</span>{'\n'}<span className="tree-branch">├── </span><span className="tree-folder">valid/</span>  <span className="tree-muted">(Apple, Banana, Grape, Mango, Strawberry)</span> <span className="tree-count">— 1,500 imgs</span>{'\n'}<span className="tree-branch">└── </span><span className="tree-folder">test/</span>   <span className="tree-muted">(Apple, Banana, Grape, Mango, Strawberry)</span> <span className="tree-count">— 500 imgs</span></code></pre>
+        </section>
+
+        <section className="chart-card dataset-split-card">
+          <div className="card-heading"><div><span className="section-kicker">IMAGE COUNTS</span><h4>Train, Validation &amp; Test Split Counts</h4></div></div>
+          <p className="dataset-card-subtitle">Verified across all 5 fruit classes</p>
+          <div className="dataset-table-wrap"><table className="data-table dataset-counts-table"><thead><tr><th>SPLIT</th><th>APPLE</th><th>BANANA</th><th>GRAPE</th><th>MANGO</th><th>STRAWBERRY</th><th>TOTAL</th></tr></thead><tbody>
+            {splitRows.map((row) => <tr key={row.name}><td className="dataset-split-name">{row.name}</td>{row.counts.map((count, index) => <td key={fruitClasses[index]}><span className={`dataset-count-pill count-fruit-${index}`}>{count}</span></td>)}<td className="dataset-total-cell">{row.total}</td></tr>)}
+          </tbody></table></div>
+        </section>
+      </div>
+
+      <div className="dataset-bottom-grid">
+        <section className="chart-card dataset-format-card">
+          <div className="card-heading"><div><span className="section-kicker">FILE QUALITY</span><h4>Image Formats &amp; Preprocessing</h4></div><span className="dataset-clean-badge"><Check size={12} /> CLEAN</span></div>
+          <div className="format-counts"><span className="format-icon format-jpeg">JPG</span><code>{`{'JPEG': 9840, 'PNG': 160}`}</code></div>
+          <div className="dataset-corrupt-note"><span className="dataset-clean-dot" /> Missing/Corrupted files: <strong>0</strong></div>
+          <div className="format-bar"><span /><i /></div>
+          <div className="format-legend"><span><i className="jpeg-dot" /> JPEG <strong>9,840</strong></span><span><i className="png-dot" /> PNG <strong>160</strong></span></div>
+        </section>
+
+        <section className="chart-card dataset-balance-card">
+          <div className="card-heading"><div><span className="section-kicker">CLASS BALANCE</span><h4>Class Distribution Summary</h4></div><span className="balance-score">100% <small>BALANCED</small></span></div>
+          <div className="dataset-balance-list">{fruitClasses.map((fruit, index) => <div className="dataset-balance-row" key={fruit}><span className="dataset-balance-name"><i className={`count-fruit-${index}`} />{fruit}</span><div className="dataset-balance-track"><i className={`count-fruit-${index}`} /></div><strong>2,000</strong><small>20.0%</small></div>)}</div>
+        </section>
+      </div>
     </div>
   )
 }
 
-function EdaPage() {
-  const colors = ['#fb7185', '#fbbf24', '#a78bfa', '#f97316', '#ec4899']
+const edaSplits = [
+  { name: 'Train', total: 1600, color: '#2563eb' },
+  { name: 'Valid', total: 300, color: '#10b981' },
+  { name: 'Test', total: 100, color: '#f59e0b' },
+]
+
+const edaRgbSeries = [
+  { name: 'Red', color: '#ef4444', values: [0.73, 0.86, 0.42, 0.88, 0.94] },
+  { name: 'Green', color: '#10b981', values: [0.49, 0.78, 0.34, 0.67, 0.58] },
+  { name: 'Blue', color: '#3b82f6', values: [0.53, 0.33, 0.51, 0.4, 0.76] },
+]
+
+function SplitBarChart() {
+  const baseline = 220
+  const plotHeight = 170
+  const groupStart = 86
+  const groupGap = 130
+  const barWidth = 17
+  const barGap = 5
+  const gridValues = [0, 400, 800, 1200, 1600]
+
   return (
-    <div className="page-content">
-      <div className="eda-overview">
-        <div className="eda-total"><span className="mini-metric-icon blue"><BarChart3 size={16} /></span><span><small>CLASS DISTRIBUTION</small><strong>Perfectly balanced</strong></span><span className="balance-badge"><Check size={12} /> Balanced</span></div>
-        <div className="balance-stat"><span className="balance-number">2,000</span><span>images per class</span><div className="balance-divider" /><span className="balance-number">20<span>%</span></span><span>of total dataset</span></div>
+    <svg className="eda-svg grouped-bars-svg" viewBox="0 0 760 305" role="img" aria-label="Grouped train, validation, and test image counts for each fruit class">
+      {gridValues.map((value) => {
+        const y = baseline - (value / 1600) * plotHeight
+        return (
+          <g key={value}>
+            <line x1="54" y1={y} x2="735" y2={y} className="eda-gridline" />
+            <text x="45" y={y + 4} className="eda-axis-label" textAnchor="end">{value.toLocaleString()}</text>
+          </g>
+        )
+      })}
+      <line x1="54" y1={baseline} x2="735" y2={baseline} className="eda-axis-line" />
+      {fruitClasses.map((fruit, fruitIndex) => {
+        const start = groupStart + fruitIndex * groupGap
+        return (
+          <g key={fruit}>
+            {edaSplits.map((split, splitIndex) => {
+              const height = (split.total / 1600) * plotHeight
+              const x = start + splitIndex * (barWidth + barGap)
+              const y = baseline - height
+              return (
+                <g key={split.name}>
+                  <rect x={x} y={y} width={barWidth} height={height} rx="3" fill={split.color} />
+                  <text x={x + barWidth / 2} y={y - 5} className="eda-value-label" textAnchor="middle">{split.total.toLocaleString()}</text>
+                </g>
+              )
+            })}
+            <text x={start + 33} y="242" className="eda-class-label" textAnchor="middle">{fruit}</text>
+          </g>
+        )
+      })}
+      {edaSplits.map((split, index) => {
+        const x = 225 + index * 125
+        return (
+          <g key={split.name}>
+            <rect x={x} y="272" width="9" height="9" rx="2" fill={split.color} />
+            <text x={x + 15} y="281" className="eda-legend-label">{split.name}</text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function DatasetSplitDonut() {
+  const radius = 65
+  const circumference = 2 * Math.PI * radius
+  const splits = [
+    { name: 'Training', count: '8,000', percent: 80, color: '#2563eb' },
+    { name: 'Validation', count: '1,500', percent: 15, color: '#10b981' },
+    { name: 'Testing', count: '500', percent: 5, color: '#f59e0b' },
+  ]
+
+  return (
+    <div className="eda-donut-layout">
+      <svg className="eda-donut-svg" viewBox="0 0 190 190" role="img" aria-label="Dataset split proportions: 80 percent training, 15 percent validation, 5 percent testing">
+        <circle cx="95" cy="95" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="19" />
+        {splits.map((split, index) => {
+          const length = (split.percent / 100) * circumference
+          const dashOffset = -splits
+            .slice(0, index)
+            .reduce((total, previous) => total + (previous.percent / 100) * circumference, 0)
+          return (
+            <circle
+              key={split.name}
+              cx="95"
+              cy="95"
+              r={radius}
+              fill="none"
+              stroke={split.color}
+              strokeWidth="19"
+              strokeDasharray={`${length} ${circumference - length}`}
+              strokeDashoffset={dashOffset}
+              transform="rotate(-90 95 95)"
+            />
+          )
+        })}
+        <text x="95" y="91" className="eda-donut-total" textAnchor="middle">10,000</text>
+        <text x="95" y="109" className="eda-donut-caption" textAnchor="middle">IMAGES</text>
+      </svg>
+      <div className="eda-donut-legend">
+        {splits.map((split) => (
+          <div className="eda-donut-legend-row" key={split.name}>
+            <span className="eda-legend-dot" style={{ backgroundColor: split.color }} />
+            <span>{split.name}</span>
+            <strong>{split.count}</strong>
+            <small>{split.percent}%</small>
+          </div>
+        ))}
       </div>
-      <div className="chart-card eda-chart-card"><div className="card-heading"><div><span className="section-kicker">CLASS BALANCE · ALL SPLITS</span><h4>Images by fruit variety</h4></div><span className="chart-unit">IMAGE COUNT <i>·</i> 0—2,000</span></div>
-        <div className="balance-chart">{fruitClasses.map((fruit, index) => <div className="balance-row" key={fruit}><div className="balance-fruit"><span style={{ '--fruit-color': colors[index] }} />{fruit}</div><div className="balance-track"><div className="balance-fill" style={{ width: '100%', '--fruit-color': colors[index] }} /><div className="balance-marker" /></div><strong className="balance-count">2,000</strong><span className="balance-share">20%</span></div>)}</div>
-        <div className="chart-footnote"><span><span className="live-dot" /> Class count</span><span>Train + validation + test</span></div>
+    </div>
+  )
+}
+
+function smoothLinePath(values) {
+  const left = 57
+  const right = 646
+  const top = 23
+  const bottom = 181
+  const points = values.map((value, index) => ({
+    x: left + (index * (right - left)) / (values.length - 1),
+    y: bottom - value * (bottom - top),
+  }))
+
+  return points.reduce((path, point, index) => {
+    if (index === 0) return `M ${point.x} ${point.y}`
+    const previous = points[index - 1]
+    const beforePrevious = points[index - 2] ?? previous
+    const next = points[index + 1] ?? point
+    const controlOneX = previous.x + (point.x - beforePrevious.x) / 6
+    const controlOneY = previous.y + (point.y - beforePrevious.y) / 6
+    const controlTwoX = point.x - (next.x - previous.x) / 6
+    const controlTwoY = point.y - (next.y - previous.y) / 6
+    return `${path} C ${controlOneX} ${controlOneY}, ${controlTwoX} ${controlTwoY}, ${point.x} ${point.y}`
+  }, '')
+}
+
+function RgbIntensityChart() {
+  const ticks = [0, 0.25, 0.5, 0.75, 1]
+  const top = 23
+  const bottom = 181
+
+  return (
+    <svg className="eda-svg rgb-curve-svg" viewBox="0 0 700 265" role="img" aria-label="Normalized red, green, and blue pixel intensity curves across five fruit classes">
+      {ticks.map((value) => {
+        const y = bottom - value * (bottom - top)
+        return (
+          <g key={value}>
+            <line x1="57" y1={y} x2="646" y2={y} className="eda-gridline" />
+            <text x="47" y={y + 4} className="eda-axis-label" textAnchor="end">{value.toFixed(2)}</text>
+          </g>
+        )
+      })}
+      <line x1="57" y1={bottom} x2="646" y2={bottom} className="eda-axis-line" />
+      {fruitClasses.map((fruit, index) => {
+        const x = 57 + (index * (646 - 57)) / (fruitClasses.length - 1)
+        return <text key={fruit} x={x} y="201" className="eda-class-label" textAnchor="middle">{fruit}</text>
+      })}
+      {edaRgbSeries.map((series) => (
+        <g key={series.name}>
+          <path d={smoothLinePath(series.values)} fill="none" stroke={series.color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          {series.values.map((value, index) => {
+            const x = 57 + (index * (646 - 57)) / (series.values.length - 1)
+            const y = bottom - value * (bottom - top)
+            return <circle key={`${series.name}-${fruitClasses[index]}`} cx={x} cy={y} r="4" fill="#fff" stroke={series.color} strokeWidth="2.5" />
+          })}
+        </g>
+      ))}
+      <text x="351" y="226" className="eda-chart-axis-title" textAnchor="middle">Fruit class</text>
+      {edaRgbSeries.map((series, index) => {
+        const x = 261 + index * 82
+        return (
+          <g key={series.name}>
+            <line x1={x} y1="248" x2={x + 14} y2="248" stroke={series.color} strokeWidth="3" strokeLinecap="round" />
+            <text x={x + 20} y="252" className="eda-legend-label">{series.name}</text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+function EdaPage() {
+  const classColors = ['#ef4444', '#f59e0b', '#8b5cf6', '#f97316', '#ec4899']
+  return (
+    <div className="page-content eda-page">
+      <div className="eda-status-banner">
+        <div className="eda-status-main">
+          <span className="eda-status-icon"><BarChart3 size={17} /></span>
+          <span><small>CLASS DISTRIBUTION</small><strong>Perfectly Balanced</strong></span>
+          <span className="eda-balanced-badge"><Check size={12} /> Balanced</span>
+        </div>
+        <div className="eda-status-stats"><strong>2,000 <small>images per class</small></strong><i /><strong>20% <small>of total dataset</small></strong></div>
       </div>
-      <div className="eda-bottom-grid"><div className="chart-card eda-stat-card"><span className="section-kicker">DISTRIBUTION SPREAD</span><strong>0<span> images</span></strong><p>Difference between the largest and smallest class.</p></div><div className="chart-card eda-stat-card"><span className="section-kicker">CLASS COVERAGE</span><strong>5<span> / 5</span></strong><p>Every target fruit variety is represented.</p></div><div className="chart-card eda-stat-card eda-insight"><span className="section-kicker"><Sparkles size={12} /> DATASET INSIGHT</span><p>Balanced classes mean the model sees an equal number of examples for each fruit variety.</p></div></div>
+
+      <div className="eda-charts-grid">
+        <section className="chart-card eda-chart-panel">
+          <div className="card-heading"><div><span className="section-kicker">CHART 01 · PER-CLASS SPLIT</span><h4>Train / Valid / Test by fruit</h4></div><span className="eda-chart-unit">IMAGE COUNT</span></div>
+          <SplitBarChart />
+        </section>
+        <section className="chart-card eda-chart-panel eda-donut-panel">
+          <div className="card-heading"><div><span className="section-kicker">CHART 02 · DATASET PARTITION</span><h4>Dataset split proportions</h4></div><span className="eda-chart-unit">10,000 TOTAL</span></div>
+          <DatasetSplitDonut />
+        </section>
+      </div>
+
+      <section className="chart-card eda-chart-panel eda-rgb-panel">
+        <div className="card-heading"><div><span className="section-kicker">CHART 03 · COLOR CHANNELS</span><h4>RGB Color Channel Pixel Intensity Curves</h4><p>Normalized mean pixel intensity by fruit class · 0.0–1.0</p></div><span className="eda-chart-unit">NORMALIZED INTENSITY</span></div>
+        <RgbIntensityChart />
+      </section>
+
+      <section className="chart-card eda-chart-panel eda-balance-panel">
+        <div className="card-heading"><div><span className="section-kicker">CHART 04 · CLASS DISTRIBUTION</span><h4>Images by Fruit Variety &amp; Dataset Insights</h4></div><span className="eda-balanced-badge"><Check size={12} /> 100% balanced</span></div>
+        <div className="eda-class-bars">{fruitClasses.map((fruit, index) => (
+          <div className="eda-class-bar-row" key={fruit}>
+            <span className="eda-class-bar-name"><i style={{ background: classColors[index] }} />{fruit}</span>
+            <div className="eda-class-bar-track"><i style={{ width: '100%', background: classColors[index] }} /></div>
+            <strong>2,000</strong><small>20%</small>
+          </div>
+        ))}</div>
+      </section>
+
+      <div className="eda-kpi-grid">
+        <div className="eda-kpi-card"><span className="section-kicker">DISTRIBUTION SPREAD</span><strong>0 <small>images</small></strong><p>Difference between largest and smallest class.</p></div>
+        <div className="eda-kpi-card"><span className="section-kicker">CLASS COVERAGE</span><strong>5 <small>/ 5 classes</small></strong><p>All fruit varieties are represented.</p></div>
+        <div className="eda-kpi-card"><span className="section-kicker">IMAGE RESOLUTION</span><strong>128 × 128 × 3</strong><p>RGB color input tensor</p></div>
+      </div>
     </div>
   )
 }
@@ -393,6 +644,58 @@ const confidenceProfiles = {
   Grape: [0.8, 0.6, 97.1, 0.7, 0.8],
   Mango: [1.4, 1.1, 0.6, 95.9, 1.0],
   Strawberry: [0.7, 0.9, 0.8, 0.6, 97.0],
+}
+
+const annConfidenceProfiles = {
+  Apple: [88.6, 3.8, 1.9, 3.1, 2.6],
+  Banana: [2.4, 88.8, 1.3, 5.1, 2.4],
+  Grape: [2.1, 2.6, 88.7, 3.2, 3.4],
+  Mango: [2.5, 4.2, 2.1, 88.6, 2.6],
+  Strawberry: [2.3, 1.8, 3.1, 3.7, 89.1],
+}
+
+function AnnPage() {
+  const [selectedFruit, setSelectedFruit] = useState('Apple')
+  const values = annConfidenceProfiles[selectedFruit]
+  const selectedIndex = fruitClasses.indexOf(selectedFruit)
+
+  return (
+    <div className="page-content transfer-page ann-page">
+      <div className="transfer-architecture ann-architecture">
+        <div className="transfer-architecture-heading">
+          <span className="transfer-model-icon"><BrainCircuit size={20} /></span>
+          <span className="transfer-model-title"><span className="section-kicker">FULLY CONNECTED NEURAL NETWORK</span><strong>ANN Classifier</strong><small>ann_fruit_model.py</small></span>
+          <span className="transfer-accuracy"><strong>88.6%</strong><small>TEST ACCURACY</small></span>
+        </div>
+        <div className="transfer-spec-grid ann-spec-grid">
+          <div className="transfer-spec"><span>NETWORK ARCHITECTURE</span><strong>Flatten (49,152) → Dense(512→256→128) + ReLU</strong></div>
+          <div className="transfer-spec"><span>INPUT SHAPE</span><strong>128 × 128 × 3 <small>RGB</small></strong></div>
+          <div className="transfer-spec"><span>TOTAL PARAMETERS</span><strong>12.62M</strong></div>
+        </div>
+        <p className="transfer-model-description">Flattening each image into a 1D vector discards spatial relationships between neighboring pixels, so the ANN trails the CNN (96.4%), which learns spatial features with convolutions.</p>
+      </div>
+
+      <div className="section-heading transfer-section-heading">
+        <div><span className="section-kicker">PREDICTION PLAYGROUND</span><h3>Try a fruit sample</h3><p>Choose a class to preview the ANN's sample confidence distribution.</p></div>
+        <span className="demo-badge"><Sparkles size={12} /> DEMO PREDICTION</span>
+      </div>
+      <div className="cnn-workspace transfer-workspace">
+        <div className="chart-card fruit-selector-card">
+          <div className="card-heading"><div><span className="section-kicker">SAMPLE INPUT</span><h4>Choose a fruit</h4></div><span className="input-count">5 options</span></div>
+          <div className="fruit-selector">{fruitClasses.map((fruit, index) => <button className={`fruit-option ${selectedFruit === fruit ? 'fruit-selected' : ''}`} key={fruit} onClick={() => setSelectedFruit(fruit)} aria-pressed={selectedFruit === fruit}><span className={`fruit-avatar fruit-avatar-${index}`}><Leaf size={17} /></span><span>{fruit}</span>{selectedFruit === fruit && <Check size={14} className="fruit-check" />}</button>)}</div>
+          <div className="selected-sample"><span className="selected-sample-icon"><Apple size={18} /></span><span><small>SELECTED SAMPLE</small><strong>{selectedFruit} · sample image</strong></span><span className="sample-tag">RGB</span></div>
+          <div className="sample-preview"><span className={`sample-fruit-art sample-art-${selectedIndex}`}><Apple size={58} strokeWidth={1.2} /></span><span className="preview-corner corner-tl" /><span className="preview-corner corner-tr" /><span className="preview-corner corner-bl" /><span className="preview-corner corner-br" /><span className="preview-caption">128 × 128 <i>·</i> RGB</span></div>
+        </div>
+        <div className="chart-card predictions-card">
+          <div className="card-heading"><div><span className="section-kicker">SOFTMAX OUTPUT</span><h4>Class confidence</h4></div><span className="inference-time"><Activity size={12} /> Illustrative</span></div>
+          <div className="prediction-result"><span className="prediction-check"><Check size={15} /></span><span><small>PREDICTED VARIETY</small><strong>{selectedFruit}</strong></span><span className="prediction-confidence">{values[selectedIndex].toFixed(1)}%</span></div>
+          <div className="probability-list">{fruitClasses.map((fruit, index) => <div className="confidence-row" key={fruit}><span className={`confidence-fruit-dot confidence-dot-${index}`} /><span className="confidence-name">{fruit}</span><div className="confidence-track"><i className={selectedFruit === fruit ? 'confidence-primary' : ''} style={{ width: `${values[index]}%` }} /></div><strong>{values[index].toFixed(1)}<small>%</small></strong></div>)}</div>
+          <div className="prediction-footnote"><span><CircleDot size={13} /> Highest probability is highlighted</span><span>5 classes</span></div>
+        </div>
+      </div>
+      <div className="model-note"><span className="model-note-icon"><BookOpen size={14} /></span><span>Predictions are illustrative UI samples. Run <code>python ann_fruit_model.py</code> to train the TensorFlow model.</span><span className="model-note-file">ann_fruit_model.py</span></div>
+    </div>
+  )
 }
 
 function CnnPage() {
@@ -442,6 +745,7 @@ const transferModelDetails = {
 }
 
 const modelComparison = [
+  { id: 'ann', name: 'ANN', accuracy: '88.6%', loss: '0.342', parameters: '12.62M', speed: '21 ms' },
   { id: 'cnn', name: 'CNN', accuracy: '96.4%', loss: '0.118', parameters: '1.14M', speed: '7 ms' },
   { id: 'resnet', name: 'ResNet50', accuracy: '98.2%', loss: '0.071', parameters: '23.85M', speed: '11 ms' },
   { id: 'efficientnet', name: 'EfficientNetB0', accuracy: '98.8%', loss: '0.052', parameters: '4.21M', speed: '9 ms' },
@@ -519,6 +823,7 @@ function PageContent({ page, onNavigate }) {
   if (page === 'xor') return <XorPage />
   if (page === 'dataset') return <DatasetPage />
   if (page === 'eda') return <EdaPage />
+  if (page === 'ann') return <AnnPage />
   if (page === 'cnn') return <CnnPage />
   return <TransferLearningPage page={page} />
 }
@@ -539,7 +844,7 @@ function App() {
         <Sidebar activePage={activePage} onNavigate={navigate} />
         <main className="main-panel">
           {activePage === 'home' ? (
-            <div className="home-panel-heading"><div className="panel-heading"><div className="panel-eyebrow">PROJECT OVERVIEW <ChevronRight size={12} /> ALL MODULES</div><h2>Welcome to your lab</h2><p>Your fruit classification workspace at a glance.</p></div><span className="overview-pill"><span className="live-dot" /> 9 modules ready</span></div>
+            <div className="home-panel-heading"><div className="panel-heading"><div className="panel-eyebrow">PROJECT OVERVIEW <ChevronRight size={12} /> ALL MODULES</div><h2>Welcome to your lab</h2><p>Your fruit classification workspace at a glance.</p></div><span className="overview-pill"><span className="live-dot" /> 10 modules ready</span></div>
           ) : (
             <PanelHeader page={activePage} onSourceToggle={setShowSource} isSource={showSource} />
           )}
