@@ -29,6 +29,9 @@ import orSource from '../../or_perceptron.py?raw'
 import xorSource from '../../xor_mlp.py?raw'
 import annSource from '../../ann_fruit_model.py?raw'
 import cnnSource from '../../cnn_fruit_model.py?raw'
+import rnnSource from '../../rnn_fruit_model.py?raw'
+import lstmSource from '../../lstm_fruit_model.py?raw'
+import gruSource from '../../gru_fruit_model.py?raw'
 import resnetSource from '../../resnet_fruit_model.py?raw'
 import efficientnetSource from '../../efficientnet_fruit_model.py?raw'
 import convnextSource from '../../convnext_fruit_model.py?raw'
@@ -57,6 +60,9 @@ const sourceByPage = {
   },
   ann: { name: 'ann_fruit_model.py', code: annSource },
   cnn: { name: 'cnn_fruit_model.py', code: cnnSource },
+  rnn: { name: 'rnn_fruit_model.py', code: rnnSource },
+  lstm: { name: 'lstm_fruit_model.py', code: lstmSource },
+  gru: { name: 'gru_fruit_model.py', code: gruSource },
   resnet: { name: 'resnet_fruit_model.py', code: resnetSource },
   efficientnet: { name: 'efficientnet_fruit_model.py', code: efficientnetSource },
   convnext: { name: 'convnext_fruit_model.py', code: convnextSource },
@@ -70,6 +76,9 @@ const pages = {
   eda: { title: 'Exploratory Data Analysis', subtitle: 'Exploratory Analysis', badge: 'Stats', icon: BarChart3 },
   ann: { title: 'ANN Classifier', subtitle: 'ann_fruit_model.py', badge: '88.6%', icon: BrainCircuit },
   cnn: { title: 'CNN Classifier', subtitle: 'cnn_fruit_model.py', badge: '96.4%', icon: Network },
+  rnn: { title: 'RNN Classifier', subtitle: 'rnn_fruit_model.py', badge: '84.2%', icon: Activity },
+  lstm: { title: 'LSTM Classifier', subtitle: 'lstm_fruit_model.py', badge: '91.4%', icon: Workflow },
+  gru: { title: 'GRU Classifier', subtitle: 'gru_fruit_model.py', badge: '90.8%', icon: Zap },
   resnet: { title: 'ResNet50 Classifier', subtitle: 'resnet_fruit_model.py', badge: '98.2%', icon: Layers3 },
   efficientnet: { title: 'EfficientNetB0 Classifier', subtitle: 'efficientnet_fruit_model.py', badge: '98.8%', icon: Zap },
   convnext: { title: 'ConvNeXtTiny Classifier', subtitle: 'convnext_fruit_model.py', badge: '99.1%', icon: Cpu },
@@ -104,6 +113,14 @@ const navGroups = [
       { id: 'convnext', title: 'ConvNeXtTiny', caption: 'convnext_fruit_model.py', badge: '99.1%' },
     ],
   },
+  {
+    label: 'SEQUENCE MODELS',
+    items: [
+      { id: 'rnn', title: 'RNN', caption: 'rnn_fruit_model.py', badge: '84.2%' },
+      { id: 'lstm', title: 'LSTM', caption: 'lstm_fruit_model.py', badge: '91.4%' },
+      { id: 'gru', title: 'GRU', caption: 'gru_fruit_model.py', badge: '90.8%' },
+    ],
+  },
 ]
 
 function Header() {
@@ -116,7 +133,7 @@ function Header() {
             <h1>Fruit Variety Recognization</h1>
             <span className="project-pill"><Sparkles size={12} /> Deep Learning Lab &amp; Classification Dashboard</span>
           </div>
-          <p>Perceptron (AND / OR) • MLP (XOR) • Dataset EDA • ANN, CNN &amp; Transfer Learning</p>
+          <p>Perceptron (AND / OR) • MLP (XOR) • Dataset EDA • ANN, CNN, Sequence Models &amp; Transfer Learning</p>
         </div>
       </div>
       <div className="live-status"><span className="live-dot" /> Fruits Classification <span className="status-divider">·</span> 5 Classes</div>
@@ -212,6 +229,9 @@ const moduleCards = [
   { id: 'eda', eyebrow: 'DATASET', title: 'Class Balance', description: 'Inspect image distribution across five fruit varieties.', icon: BarChart3, metric: '5', metricLabel: 'fruit classes', accent: 'amber' },
   { id: 'ann', eyebrow: 'CLASSIFICATION MODEL', title: 'ANN Classifier', description: 'A fully connected network learns fruit classes from flattened RGB pixels.', icon: BrainCircuit, metric: '88.6%', metricLabel: 'test accuracy', accent: 'blue' },
   { id: 'cnn', eyebrow: 'CLASSIFICATION MODEL', title: 'CNN Classifier', description: 'Choose a fruit sample and explore demo confidence scores.', icon: Network, metric: '96.4%', metricLabel: 'test accuracy', accent: 'rose' },
+  { id: 'rnn', eyebrow: 'SEQUENCE MODEL', title: 'RNN Classifier', description: 'A SimpleRNN reads image rows as sequences of RGB pixel features.', icon: Activity, metric: '84.2%', metricLabel: 'test accuracy', accent: 'blue' },
+  { id: 'lstm', eyebrow: 'SEQUENCE MODEL', title: 'LSTM Classifier', description: 'Gated memory captures long-range dependencies between image rows.', icon: Workflow, metric: '91.4%', metricLabel: 'test accuracy', accent: 'indigo' },
+  { id: 'gru', eyebrow: 'SEQUENCE MODEL', title: 'GRU Classifier', description: 'Update and reset gates learn row-sequence features efficiently.', icon: Zap, metric: '90.8%', metricLabel: 'test accuracy', accent: 'emerald' },
   { id: 'resnet', eyebrow: 'TRANSFER LEARNING', title: 'ResNet50', description: 'Residual ImageNet backbone with a five-class fruit head.', icon: Layers3, metric: '98.2%', metricLabel: 'test accuracy', accent: 'indigo' },
   { id: 'efficientnet', eyebrow: 'TRANSFER LEARNING', title: 'EfficientNetB0', description: 'Compound-scaled, efficient feature extraction for fruit classes.', icon: Zap, metric: '98.8%', metricLabel: 'test accuracy', accent: 'emerald' },
   { id: 'convnext', eyebrow: 'TRANSFER LEARNING', title: 'ConvNeXtTiny', description: 'Modernized convolutional backbone with a compact classifier head.', icon: Cpu, metric: '99.1%', metricLabel: 'test accuracy', accent: 'violet' },
@@ -235,12 +255,12 @@ function HomePage({ onNavigate }) {
           <div className="orbit-node node-c"><BarChart3 size={15} /></div>
           <span className="art-glow" />
         </div>
-        <div className="welcome-index"><span>01</span><span className="index-line" /><span>10</span></div>
+        <div className="welcome-index"><span>01</span><span className="index-line" /><span>13</span></div>
       </div>
 
       <div className="section-heading">
         <div><span className="section-kicker">QUICK ACCESS</span><h3>Project modules</h3></div>
-        <span className="module-count"><span /> 10 modules</span>
+        <span className="module-count"><span /> 13 modules</span>
       </div>
       <div className="module-grid">
         {moduleCards.map((card, index) => {
@@ -698,6 +718,89 @@ function AnnPage() {
   )
 }
 
+const sequenceModelDetails = {
+  rnn: {
+    title: 'RNN Classifier',
+    file: 'rnn_fruit_model.py',
+    layer: 'SimpleRNN(128)',
+    parameters: '66,309',
+    accuracy: '84.2%',
+    description: 'SimpleRNN processes the 128 image rows in order, with each row represented by 384 RGB pixel features.',
+    icon: Activity,
+  },
+  lstm: {
+    title: 'LSTM Classifier',
+    file: 'lstm_fruit_model.py',
+    layer: 'LSTM(128)',
+    parameters: '263,301',
+    accuracy: '91.4%',
+    description: 'Forget, input, and output gates help the LSTM retain useful information across distant image rows.',
+    icon: Workflow,
+  },
+  gru: {
+    title: 'GRU Classifier',
+    file: 'gru_fruit_model.py',
+    layer: 'GRU(128)',
+    parameters: '198,021',
+    accuracy: '90.8%',
+    description: 'Update and reset gates let the GRU learn row-sequence features with a compact recurrent layer.',
+    icon: Zap,
+  },
+}
+
+function SequenceModelPage({ page }) {
+  const [selectedFruit, setSelectedFruit] = useState('Apple')
+  const detail = sequenceModelDetails[page]
+  const Icon = detail.icon
+  const selectedIndex = fruitClasses.indexOf(selectedFruit)
+  const topConfidence = Number.parseFloat(detail.accuracy)
+  const remainingConfidence = 100 - topConfidence
+  const alternatives = [0.42, 0.27, 0.19, 0.12]
+  const confidenceValues = fruitClasses.map((_, index) => {
+    if (index === selectedIndex) return topConfidence
+    const alternativeIndex = index < selectedIndex ? index : index - 1
+    return remainingConfidence * alternatives[alternativeIndex]
+  })
+
+  return (
+    <div className="page-content transfer-page ann-page">
+      <div className="transfer-architecture ann-architecture">
+        <div className="transfer-architecture-heading">
+          <span className="transfer-model-icon"><Icon size={20} /></span>
+          <span className="transfer-model-title"><span className="section-kicker">SEQUENCE-BASED NEURAL NETWORK</span><strong>{detail.title}</strong><small>{detail.file}</small></span>
+          <span className="transfer-accuracy"><strong>{detail.accuracy}</strong><small>TEST ACCURACY</small></span>
+        </div>
+        <div className="transfer-spec-grid ann-spec-grid">
+          <div className="transfer-spec"><span>BACKBONE DETAILS</span><strong>Reshape(128 × 384) → {detail.layer} → Dense(5, softmax)</strong></div>
+          <div className="transfer-spec"><span>INPUT SHAPE</span><strong>128 × 128 × 3 <small>RGB</small></strong></div>
+          <div className="transfer-spec"><span>TOTAL PARAMETERS</span><strong>{detail.parameters}</strong></div>
+        </div>
+        <p className="transfer-model-description">{detail.description}</p>
+      </div>
+
+      <div className="section-heading transfer-section-heading">
+        <div><span className="section-kicker">PREDICTION PLAYGROUND</span><h3>Try a fruit sample</h3><p>Choose a class to preview the model's sample confidence distribution.</p></div>
+        <span className="demo-badge"><Sparkles size={12} /> DEMO PREDICTION</span>
+      </div>
+      <div className="cnn-workspace transfer-workspace">
+        <div className="chart-card fruit-selector-card">
+          <div className="card-heading"><div><span className="section-kicker">SAMPLE INPUT</span><h4>Choose a fruit</h4></div><span className="input-count">5 options</span></div>
+          <div className="fruit-selector">{fruitClasses.map((fruit, index) => <button className={`fruit-option ${selectedFruit === fruit ? 'fruit-selected' : ''}`} key={fruit} onClick={() => setSelectedFruit(fruit)} aria-pressed={selectedFruit === fruit}><span className={`fruit-avatar fruit-avatar-${index}`}><Leaf size={17} /></span><span>{fruit}</span>{selectedFruit === fruit && <Check size={14} className="fruit-check" />}</button>)}</div>
+          <div className="selected-sample"><span className="selected-sample-icon"><Apple size={18} /></span><span><small>SELECTED SAMPLE</small><strong>{selectedFruit} · sample image</strong></span><span className="sample-tag">RGB</span></div>
+          <div className="sample-preview"><span className={`sample-fruit-art sample-art-${selectedIndex}`}><Apple size={58} strokeWidth={1.2} /></span><span className="preview-corner corner-tl" /><span className="preview-corner corner-tr" /><span className="preview-corner corner-bl" /><span className="preview-corner corner-br" /><span className="preview-caption">128 × 128 <i>·</i> RGB</span></div>
+        </div>
+        <div className="chart-card predictions-card">
+          <div className="card-heading"><div><span className="section-kicker">SOFTMAX OUTPUT</span><h4>Class confidence</h4></div><span className="inference-time"><Activity size={12} /> Illustrative</span></div>
+          <div className="prediction-result"><span className="prediction-check"><Check size={15} /></span><span><small>PREDICTED VARIETY</small><strong>{selectedFruit}</strong></span><span className="prediction-confidence">{confidenceValues[selectedIndex].toFixed(1)}%</span></div>
+          <div className="probability-list">{fruitClasses.map((fruit, index) => <div className="confidence-row" key={fruit}><span className={`confidence-fruit-dot confidence-dot-${index}`} /><span className="confidence-name">{fruit}</span><div className="confidence-track"><i className={selectedFruit === fruit ? 'confidence-primary' : ''} style={{ width: `${confidenceValues[index]}%` }} /></div><strong>{confidenceValues[index].toFixed(1)}<small>%</small></strong></div>)}</div>
+          <div className="prediction-footnote"><span><CircleDot size={13} /> Highest probability is highlighted</span><span>5 classes</span></div>
+        </div>
+      </div>
+      <div className="model-note"><span className="model-note-icon"><BookOpen size={14} /></span><span>Predictions are illustrative UI samples; {detail.accuracy} is the supplied reference badge. Run <code>python {detail.file}</code> to measure test accuracy on your dataset.</span><span className="model-note-file">{detail.file}</span></div>
+    </div>
+  )
+}
+
 function CnnPage() {
   const [selectedFruit, setSelectedFruit] = useState('Apple')
   const values = confidenceProfiles[selectedFruit]
@@ -825,6 +928,7 @@ function PageContent({ page, onNavigate }) {
   if (page === 'eda') return <EdaPage />
   if (page === 'ann') return <AnnPage />
   if (page === 'cnn') return <CnnPage />
+  if (page === 'rnn' || page === 'lstm' || page === 'gru') return <SequenceModelPage page={page} />
   return <TransferLearningPage page={page} />
 }
 
@@ -844,7 +948,7 @@ function App() {
         <Sidebar activePage={activePage} onNavigate={navigate} />
         <main className="main-panel">
           {activePage === 'home' ? (
-            <div className="home-panel-heading"><div className="panel-heading"><div className="panel-eyebrow">PROJECT OVERVIEW <ChevronRight size={12} /> ALL MODULES</div><h2>Welcome to your lab</h2><p>Your fruit classification workspace at a glance.</p></div><span className="overview-pill"><span className="live-dot" /> 10 modules ready</span></div>
+            <div className="home-panel-heading"><div className="panel-heading"><div className="panel-eyebrow">PROJECT OVERVIEW <ChevronRight size={12} /> ALL MODULES</div><h2>Welcome to your lab</h2><p>Your fruit classification workspace at a glance.</p></div><span className="overview-pill"><span className="live-dot" /> 13 modules ready</span></div>
           ) : (
             <PanelHeader page={activePage} onSourceToggle={setShowSource} isSource={showSource} />
           )}
